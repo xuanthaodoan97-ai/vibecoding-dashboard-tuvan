@@ -47,3 +47,7 @@ Tạo mới không gửi `id` vì cột này được cấu hình tự tăng; th
 ## 5. Dữ liệu sau khi tải lại trang
 
 Khác với MockAPI trong bộ nhớ, thay đổi gửi qua Supabase được ghi vào PostgreSQL nên vẫn còn sau khi tải lại trang. Nút đặt lại mẫu là ngoại lệ có chủ ý: nó thay toàn bộ dữ liệu bằng năm bản ghi giả lập và chỉ dành cho admin.
+
+## 6. Nếu không đăng nhập được
+
+Form hiện dùng `signInWithPassword`, nên email phải tồn tại trong **Authentication → Users** của đúng dự án Supabase và phải có mật khẩu Supabase Auth hợp lệ. Mật khẩu Gmail hoặc mật khẩu đăng nhập Supabase Dashboard không tự động dùng được ở đây. Form chưa triển khai Google OAuth; muốn đăng nhập bằng nút Google cần bật Google provider và dùng luồng OAuth riêng.

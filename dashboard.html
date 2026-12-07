@@ -267,7 +267,7 @@
     <section class="auth-card" aria-labelledby="auth-title">
       <p class="eyebrow">Khu vực riêng tư</p>
       <h1 id="auth-title">Đăng nhập để tiếp tục</h1>
-      <p>Dùng tài khoản nhân viên đã được tạo trong Supabase Auth. Không có chức năng tự đăng ký công khai.</p>
+      <p>Dùng email và mật khẩu của tài khoản nhân viên đã được tạo trong mục Authentication → Users của đúng dự án Supabase. Không có chức năng tự đăng ký công khai.</p>
       <form class="auth-form" id="login-form">
         <div class="field">
           <label for="login-email">Email</label>
@@ -280,7 +280,7 @@
         <p class="auth-error" id="auth-error" role="alert" hidden></p>
         <button class="button" id="login-submit" type="submit">Đăng nhập</button>
       </form>
-      <div class="auth-help">Quyền truy cập dữ liệu được kiểm tra thêm bằng RLS. Chỉ tài khoản có vai trò admin mới được đặt lại dữ liệu mẫu.</div>
+      <div class="auth-help">Mật khẩu Gmail hoặc mật khẩu đăng nhập Supabase Dashboard không tự động là mật khẩu Supabase Auth. Form này chưa bật đăng nhập Google OAuth. Quyền dữ liệu được kiểm tra bằng RLS; chỉ admin được đặt lại dữ liệu mẫu.</div>
     </section>
   </main>
 
@@ -772,7 +772,12 @@
         if (error) throw error;
         loginForm.reset();
       } catch (error) {
-        authError.textContent = error.message || "Không thể đăng nhập.";
+        const message = error.message || "";
+        authError.textContent = /invalid login credentials/i.test(message)
+          ? "Email hoặc mật khẩu Supabase Auth không khớp. Kiểm tra tài khoản trong Authentication → Users của đúng dự án."
+          : /email not confirmed/i.test(message)
+            ? "Email của tài khoản Supabase Auth chưa được xác nhận."
+            : message || "Không thể đăng nhập.";
         authError.hidden = false;
       } finally {
         loginSubmit.disabled = false;
