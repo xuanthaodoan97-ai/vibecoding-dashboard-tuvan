@@ -106,6 +106,49 @@
     .field input:disabled, .field select:disabled, .field textarea:disabled { background: #f7f9f7; color: #536057; opacity: 1; }
     .field-hint { color: var(--muted); font-size: 10px; }
     .dialog-actions { display: flex; justify-content: end; gap: 9px; margin-top: 20px; }
+    @media (max-width: 820px) {
+      .table-scroll { overflow: visible; }
+      table, tbody { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr {
+        display: block;
+        margin: 12px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: white;
+      }
+      tbody td {
+        display: grid;
+        grid-template-columns: minmax(78px, 26%) minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+        padding: 12px;
+        border-top: 1px solid #edf1ee;
+        overflow-wrap: anywhere;
+      }
+      tbody td::before {
+        content: attr(data-label);
+        color: #77847d;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+      }
+      tbody td:first-child {
+        display: block;
+        padding-top: 14px;
+        border-top: 0;
+      }
+      tbody td:first-child::before {
+        display: block;
+        margin-bottom: 8px;
+      }
+      .need-cell { max-width: none; }
+      .date-cell { white-space: normal; }
+      .row-actions { flex-wrap: wrap; gap: 7px; white-space: normal; }
+      .icon-button { min-height: 40px; padding: 0 13px; }
+    }
     @media (max-width: 700px) {
       .page { width: min(100% - 28px, 560px); padding-top: 22px; }
       .topbar { margin-bottom: 27px; }
@@ -118,9 +161,7 @@
       .panel-head { align-items: stretch; flex-direction: column; padding: 17px; }
       .search-wrap { width: 100%; }
       .panel-foot { align-items: start; flex-direction: column; padding: 13px 16px; }
-      .learning-tools { justify-content: space-between; width: 100%; }
-      .table-scroll { overflow-x: auto; }
-      table { min-width: 740px; }
+      .learning-tools { flex-wrap: wrap; justify-content: space-between; width: 100%; gap: 8px 12px; }
     }
     @media (max-width: 420px) {
       .learning-tag { font-size: 10px; padding: 7px 9px; }
@@ -392,12 +433,17 @@
       items.forEach(item => {
         const row = document.createElement("tr");
         const person = document.createElement("td");
+        person.dataset.label = "Người gửi";
         person.append(makeElement("div", "person-name", item.ten), makeElement("div", "person-email", item.email));
         const need = makeElement("td", "need-cell", item.nhu_cau);
+        need.dataset.label = "Nhu cầu";
         const statusCell = document.createElement("td");
+        statusCell.dataset.label = "Trạng thái";
         statusCell.append(makeElement("span", `status ${statusClass(item.trang_thai)}`, statusLabels[item.trang_thai]));
         const date = makeElement("td", "date-cell", formatDate(item.tao_luc));
+        date.dataset.label = "Ngày gửi";
         const actions = makeElement("td", "row-actions");
+        actions.dataset.label = "Thao tác";
         actions.append(
           actionButton("Xem", () => openDetail(item.id)),
           actionButton("Sửa", () => openEdit(item.id)),
