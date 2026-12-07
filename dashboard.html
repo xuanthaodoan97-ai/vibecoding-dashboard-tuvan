@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dashboard học tập quản lý yêu cầu tư vấn giả lập, chạy hoàn toàn trong trình duyệt.">
+  <title>Góc tư vấn — Dashboard học tập</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172620;
+      --muted: #64736c;
+      --line: #e4eae6;
+      --paper: #ffffff;
+      --canvas: #f5f8f5;
+      --green: #167451;
+      --green-dark: #105b40;
+      --green-soft: #e6f4ed;
+      --orange: #a45b19;
+      --orange-soft: #fff3e5;
+      --red: #b33d3d;
+      --red-soft: #fff0ef;
+      --shadow: 0 18px 50px rgba(27, 55, 42, .09);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 38px 0 56px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 36px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px; background: var(--green); color: white; font-size: 21px; }
+    .brand-name { font-size: 15px; font-weight: 750; letter-spacing: -.02em; }
+    .brand-caption { margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .learning-tag { padding: 8px 12px; border: 1px solid #d5e7db; border-radius: 999px; background: #f0f8f3; color: var(--green-dark); font-size: 12px; font-weight: 650; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
+    .eyebrow { margin: 0 0 10px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(29px, 4vw, 39px); line-height: 1.12; letter-spacing: -.045em; }
+    .intro-copy { max-width: 560px; margin: 11px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border: 1px solid transparent; border-radius: 10px; background: var(--green); color: white; font-size: 13px; font-weight: 700; transition: background .15s, transform .15s; }
+    .button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .button:focus-visible, .icon-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #9ed5b9; outline-offset: 2px; }
+    .button.secondary { border-color: var(--line); background: white; color: var(--ink); }
+    .button.secondary:hover { background: #f7faf8; }
+    .button.danger { background: var(--red); }
+    .button.danger:hover { background: #963131; }
+    .button.small { min-height: 34px; padding: 0 11px; font-size: 12px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+    .summary-card { padding: 17px 19px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+    .summary-label { color: var(--muted); font-size: 12px; }
+    .summary-value { margin-top: 6px; font-size: 25px; font-weight: 750; letter-spacing: -.04em; }
+    .summary-note { margin-top: 2px; color: #78867f; font-size: 11px; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); box-shadow: 0 4px 16px rgba(27, 55, 42, .025); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; border-bottom: 1px solid var(--line); }
+    .panel-title { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .panel-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .search-wrap { position: relative; width: min(310px, 45%); }
+    .search-icon { position: absolute; top: 50%; left: 12px; color: #718078; transform: translateY(-50%); pointer-events: none; }
+    .search-input { width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcfb; color: var(--ink); font-size: 13px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 12px 18px; background: #fafcfb; color: #77847d; font-size: 10px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 15px 18px; border-top: 1px solid #edf1ee; font-size: 13px; vertical-align: middle; }
+    tr:hover td { background: #fcfdfc; }
+    .person-name { font-weight: 700; }
+    .person-email { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .need-cell { max-width: 310px; color: #435149; line-height: 1.45; }
+    .date-cell { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .status { display: inline-block; padding: 5px 9px; border-radius: 999px; background: var(--green-soft); color: var(--green-dark); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .status.new { background: #edf2ff; color: #465eaa; }
+    .status.progress { background: var(--orange-soft); color: var(--orange); }
+    .status.done { background: #e9f4ed; color: #3c7250; }
+    .row-actions { display: flex; gap: 6px; white-space: nowrap; }
+    .icon-button { min-height: 31px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: white; color: #405047; font-size: 11px; font-weight: 650; }
+    .icon-button:hover { border-color: #b9c9bf; background: #f6f9f7; }
+    .icon-button.delete { color: var(--red); }
+    .state-box { display: grid; min-height: 220px; place-content: center; justify-items: center; padding: 30px 20px; text-align: center; }
+    .state-icon { display: grid; width: 42px; height: 42px; place-items: center; margin-bottom: 12px; border-radius: 14px; background: #edf5f0; color: var(--green); font-size: 19px; }
+    .state-box.error .state-icon { background: var(--red-soft); color: var(--red); }
+    .state-title { margin: 0; font-size: 14px; font-weight: 750; }
+    .state-copy { max-width: 350px; margin: 6px 0 14px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .panel-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 20px; border-top: 1px solid var(--line); background: #fbfcfb; }
+    .foot-note { color: var(--muted); font-size: 11px; }
+    .learning-tools { display: flex; align-items: center; gap: 16px; }
+    .learning-label { color: #859189; font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .reset-button { padding: 5px 0; border: 0; background: none; color: var(--green-dark); font-size: 11px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .switch-label { display: inline-flex; align-items: center; gap: 7px; color: #58665e; font-size: 11px; cursor: pointer; }
+    .switch-label input { width: 15px; height: 15px; accent-color: var(--green); }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 3; max-width: min(390px, calc(100% - 32px)); padding: 13px 16px; border: 1px solid #cfe5d6; border-radius: 11px; background: white; box-shadow: var(--shadow); color: var(--green-dark); font-size: 13px; }
+    .toast.error { border-color: #f0cecb; color: var(--red); }
+    dialog { width: min(520px, calc(100% - 28px)); max-height: min(86vh, 760px); padding: 0; border: 1px solid var(--line); border-radius: 17px; background: white; color: var(--ink); box-shadow: var(--shadow); }
+    dialog::backdrop { background: rgba(15, 30, 22, .43); backdrop-filter: blur(2px); }
+    .dialog-head { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 21px 23px 15px; border-bottom: 1px solid var(--line); }
+    .dialog-head h2 { margin: 0; font-size: 19px; letter-spacing: -.03em; }
+    .dialog-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .close-button { width: 30px; height: 30px; border: 0; border-radius: 8px; background: #f2f5f3; color: #526057; font-size: 18px; }
+    .dialog-content { max-height: calc(86vh - 138px); overflow-y: auto; padding: 19px 23px 22px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #44534a; font-size: 12px; font-weight: 700; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 41px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font-size: 13px; }
+    .field textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+    .field input:disabled, .field select:disabled, .field textarea:disabled { background: #f7f9f7; color: #536057; opacity: 1; }
+    .field-hint { color: var(--muted); font-size: 10px; }
+    .dialog-actions { display: flex; justify-content: end; gap: 9px; margin-top: 20px; }
+    @media (max-width: 700px) {
+      .page { width: min(100% - 28px, 560px); padding-top: 22px; }
+      .topbar { margin-bottom: 27px; }
+      .intro { align-items: start; flex-direction: column; }
+      .intro > .button { width: 100%; }
+      .summary-grid { gap: 8px; }
+      .summary-card { padding: 13px 11px; }
+      .summary-label { font-size: 10px; }
+      .summary-value { font-size: 22px; }
+      .panel-head { align-items: stretch; flex-direction: column; padding: 17px; }
+      .search-wrap { width: 100%; }
+      .panel-foot { align-items: start; flex-direction: column; padding: 13px 16px; }
+      .learning-tools { justify-content: space-between; width: 100%; }
+      .table-scroll { overflow-x: auto; }
+      table { min-width: 740px; }
+    }
+    @media (max-width: 420px) {
+      .learning-tag { font-size: 10px; padding: 7px 9px; }
+      .brand-caption { font-size: 10px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✳</div>
+        <div>
+          <div class="brand-name">Góc tư vấn</div>
+          <div class="brand-caption">Không gian quản lý yêu cầu</div>
+        </div>
+      </div>
+      <div class="learning-tag">Bản mô phỏng · Chỉ dùng để học</div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Tổng quan yêu cầu</p>
+        <h1 id="page-title">Chăm sóc bắt đầu từ<br>một cuộc trò chuyện.</h1>
+        <p class="intro-copy">Theo dõi các yêu cầu tư vấn trong một nơi. Dữ liệu chỉ nằm trong bộ nhớ của trang và sẽ trở về mẫu ban đầu khi tải lại.</p>
+      </div>
+      <button class="button" id="create-button" type="button"><span aria-hidden="true">＋</span> Tạo yêu cầu</button>
+    </section>
+
+    <section class="summary-grid" aria-label="Thống kê yêu cầu">
+      <article class="summary-card">
+        <div class="summary-label">Tổng yêu cầu</div>
+        <div class="summary-value" id="total-count">—</div>
+        <div class="summary-note">Đang có trong dữ liệu</div>
+      </article>
+      <article class="summary-card">
+        <div class="summary-label">Chờ tư vấn</div>
+        <div class="summary-value" id="new-count">—</div>
+        <div class="summary-note">Yêu cầu mới tiếp nhận</div>
+      </article>
+      <article class="summary-card">
+        <div class="summary-label">Đã hoàn tất</div>
+        <div class="summary-value" id="done-count">—</div>
+        <div class="summary-note">Đã kết thúc tư vấn</div>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="requests-title">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title" id="requests-title">Yêu cầu tư vấn</h2>
+          <p class="panel-subtitle">Xem, cập nhật hoặc quản lý thông tin liên hệ.</p>
+        </div>
+        <label class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <span class="sr-only" hidden>Tìm theo tên hoặc email</span>
+          <input class="search-input" id="search-input" type="search" placeholder="Tìm tên hoặc email..." aria-label="Tìm theo tên hoặc email" autocomplete="off">
+        </label>
+      </div>
+      <div id="list-region" aria-live="polite"></div>
+      <div class="panel-foot">
+        <div class="foot-note" id="list-count">Dữ liệu minh họa, không gửi đi đâu.</div>
+        <div class="learning-tools">
+          <span class="learning-label">Công cụ học tập</span>
+          <label class="switch-label"><input id="network-error-toggle" type="checkbox"> Mô phỏng lỗi mạng</label>
+          <button class="reset-button" id="reset-button" type="button">Đặt lại dữ liệu mẫu</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="request-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="dialog-title">Tạo yêu cầu</h2>
+        <p id="dialog-description">Điền thông tin để thêm yêu cầu tư vấn mới.</p>
+      </div>
+      <button class="close-button" id="close-dialog" type="button" aria-label="Đóng">×</button>
+    </div>
+    <div class="dialog-content" id="dialog-content"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    "use strict";
+
+    // Backend giả lập: dữ liệu chỉ tồn tại trong bộ nhớ của trang này.
+    const MockAPI = (() => {
+      const sampleRequests = [
+        { id: 1, ten: "Nguyễn Minh Anh", email: "minhanh@example.test", nhu_cau: "Tôi muốn tìm hiểu lộ trình học thiết kế giao diện cho người mới bắt đầu.", trang_thai: "moi", tao_luc: "2026-11-18T08:30:00.000Z" },
+        { id: 2, ten: "Trần Quốc Bảo", email: "quocbao@example.test", nhu_cau: "Cần tư vấn chọn gói dịch vụ phù hợp cho cửa hàng nhỏ.", trang_thai: "dang_tu_van", tao_luc: "2026-11-19T10:15:00.000Z" },
+        { id: 3, ten: "Lê Thu Hà", email: "thuha@example.test", nhu_cau: "Xin tư vấn cách bắt đầu xây dựng website giới thiệu sản phẩm.", trang_thai: "moi", tao_luc: "2026-11-20T03:45:00.000Z" },
+        { id: 4, ten: "Phạm Gia Huy", email: "giahuy@example.test", nhu_cau: "Muốn trao đổi về kế hoạch nâng cấp quy trình chăm sóc khách hàng.", trang_thai: "hoan_tat", tao_luc: "2026-11-21T06:20:00.000Z" },
+        { id: 5, ten: "Võ Ngọc Linh", email: "ngoclinh@example.test", nhu_cau: "Tôi cần biết các bước chuẩn bị nội dung trước khi ra mắt sản phẩm.", trang_thai: "dang_tu_van", tao_luc: "2026-11-22T09:05:00.000Z" }
+      ];
+      let records = copy(sampleRequests);
+      let nextId = 6;
+      let simulateNetworkError = false;
+      const allowedFields = ["ten", "email", "nhu_cau", "trang_thai"];
+      const statuses = ["moi", "dang_tu_van", "hoan_tat"];
+
+      function copy(value) {
+        return JSON.parse(JSON.stringify(value));
+      }
+
+      async function wait() {
+        await new Promise(resolve => setTimeout(resolve, 800));
+        if (simulateNetworkError) {
+          throw new Error("Không thể kết nối đến máy chủ giả lập. Hãy tắt mô phỏng lỗi mạng rồi thử lại.");
+        }
+      }
+
+      function validFields(value) {
+        return typeof value.ten === "string" && value.ten.trim().length > 0 &&
+          typeof value.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email.trim()) &&
+          typeof value.nhu_cau === "string" && value.nhu_cau.trim().length > 0 &&
+          statuses.includes(value.trang_thai);
+      }
+
+      return {
+        setNetworkError(enabled) {
+          simulateNetworkError = enabled;
+        },
+        async list(searchText) {
+          await wait();
+          const query = searchText.trim().toLocaleLowerCase("vi");
+          const results = records.filter(record =>
+            !query ||
+            record.ten.toLocaleLowerCase("vi").includes(query) ||
+            record.email.toLocaleLowerCase("vi").includes(query)
+          );
+          return { status: 200, data: copy(results) };
+        },
+        async get(id) {
+          await wait();
+          const record = records.find(item => item.id === Number(id));
+          return record
+            ? { status: 200, data: copy(record) }
+            : { status: 404, data: { message: "Không tìm thấy yêu cầu." } };
+        },
+        async create(input) {
+          await wait();
+          if (!input || !validFields(input)) {
+            return { status: 400, data: { message: "Vui lòng nhập tên, email hợp lệ, nhu cầu và trạng thái." } };
+          }
+          const record = {
+            id: nextId++,
+            ten: input.ten.trim(),
+            email: input.email.trim(),
+            nhu_cau: input.nhu_cau.trim(),
+            trang_thai: input.trang_thai,
+            tao_luc: new Date().toISOString()
+          };
+          records.unshift(record);
+          return { status: 201, data: copy(record) };
+        },
+        async patch(id, changes) {
+          await wait();
+          const index = records.findIndex(item => item.id === Number(id));
+          if (index < 0) {
+            return { status: 404, data: { message: "Không tìm thấy yêu cầu." } };
+          }
+          if (!changes || typeof changes !== "object" || Array.isArray(changes) ||
+              Object.keys(changes).some(key => !allowedFields.includes(key))) {
+            return { status: 400, data: { message: "Dữ liệu cập nhật không hợp lệ." } };
+          }
+          const updated = { ...records[index], ...changes };
+          if (!validFields(updated)) {
+            return { status: 400, data: { message: "Tên, email, nhu cầu hoặc trạng thái không hợp lệ." } };
+          }
+          records[index] = {
+            ...updated,
+            ten: updated.ten.trim(),
+            email: updated.email.trim(),
+            nhu_cau: updated.nhu_cau.trim()
+          };
+          return { status: 200, data: copy(records[index]) };
+        },
+        async remove(id) {
+          await wait();
+          const index = records.findIndex(item => item.id === Number(id));
+          if (index < 0) {
+            return { status: 404, data: { message: "Không tìm thấy yêu cầu." } };
+          }
+          records.splice(index, 1);
+          return { status: 200, data: { message: "Đã xóa yêu cầu." } };
+        },
+        async reset() {
+          await wait();
+          records = copy(sampleRequests);
+          nextId = Math.max(...records.map(item => item.id)) + 1;
+          return { status: 200, data: copy(records) };
+        }
+      };
+    })();
+
+    const statusLabels = {
+      moi: "Mới",
+      dang_tu_van: "Đang tư vấn",
+      hoan_tat: "Hoàn tất"
+    };
+    const listRegion = document.querySelector("#list-region");
+    const searchInput = document.querySelector("#search-input");
+    const requestDialog = document.querySelector("#request-dialog");
+    const dialogContent = document.querySelector("#dialog-content");
+    const toast = document.querySelector("#toast");
+    let searchTimer;
+    let listRequestNumber = 0;
+    let toastTimer;
+
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function showToast(message, isError) {
+      window.clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.toggle("error", Boolean(isError));
+      toast.hidden = false;
+      toastTimer = window.setTimeout(() => { toast.hidden = true; }, 4200);
+    }
+
+    function updateSummary(items) {
+      document.querySelector("#total-count").textContent = String(items.length);
+      document.querySelector("#new-count").textContent = String(items.filter(item => item.trang_thai === "moi").length);
+      document.querySelector("#done-count").textContent = String(items.filter(item => item.trang_thai === "hoan_tat").length);
+    }
+
+    function showState(kind, title, copyText, buttonText, onClick) {
+      const box = makeElement("div", `state-box${kind === "error" ? " error" : ""}`);
+      const icon = makeElement("div", "state-icon", kind === "loading" ? "…" : kind === "error" ? "!" : "⌕");
+      icon.setAttribute("aria-hidden", "true");
+      box.append(icon, makeElement("h3", "state-title", title), makeElement("p", "state-copy", copyText));
+      if (buttonText) {
+        const button = makeElement("button", "button secondary small", buttonText);
+        button.type = "button";
+        button.addEventListener("click", onClick);
+        box.append(button);
+      }
+      listRegion.replaceChildren(box);
+    }
+
+    function formatDate(value) {
+      return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(value));
+    }
+
+    function statusClass(status) {
+      if (status === "moi") return "new";
+      if (status === "dang_tu_van") return "progress";
+      return "done";
+    }
+
+    function renderTable(items) {
+      const wrapper = makeElement("div", "table-scroll");
+      const table = document.createElement("table");
+      const head = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      ["Người gửi", "Nhu cầu", "Trạng thái", "Ngày gửi", "Thao tác"].forEach(label => {
+        headRow.append(makeElement("th", "", label));
+      });
+      head.append(headRow);
+      const body = document.createElement("tbody");
+
+      items.forEach(item => {
+        const row = document.createElement("tr");
+        const person = document.createElement("td");
+        person.append(makeElement("div", "person-name", item.ten), makeElement("div", "person-email", item.email));
+        const need = makeElement("td", "need-cell", item.nhu_cau);
+        const statusCell = document.createElement("td");
+        statusCell.append(makeElement("span", `status ${statusClass(item.trang_thai)}`, statusLabels[item.trang_thai]));
+        const date = makeElement("td", "date-cell", formatDate(item.tao_luc));
+        const actions = makeElement("td", "row-actions");
+        actions.append(
+          actionButton("Xem", () => openDetail(item.id)),
+          actionButton("Sửa", () => openEdit(item.id)),
+          actionButton("Xóa", () => deleteRequest(item), true)
+        );
+        row.append(person, need, statusCell, date, actions);
+        body.append(row);
+      });
+
+      table.append(head, body);
+      wrapper.append(table);
+      listRegion.replaceChildren(wrapper);
+      document.querySelector("#list-count").textContent = `Hiển thị ${items.length} yêu cầu. Dữ liệu minh họa, không gửi đi đâu.`;
+    }
+
+    function actionButton(label, handler, isDelete) {
+      const button = makeElement("button", `icon-button${isDelete ? " delete" : ""}`, label);
+      button.type = "button";
+      button.addEventListener("click", handler);
+      return button;
+    }
+
+    async function loadRequests() {
+      const requestNumber = ++listRequestNumber;
+      showState("loading", "Đang tải yêu cầu", "Vui lòng đợi một chút…");
+      try {
+        const response = await MockAPI.list(searchInput.value);
+        if (requestNumber !== listRequestNumber) return;
+        if (response.status !== 200) throw new Error("Không thể tải danh sách yêu cầu.");
+        updateSummary(response.data);
+        if (response.data.length === 0) {
+          const hasSearch = Boolean(searchInput.value.trim());
+          showState("empty", hasSearch ? "Không tìm thấy kết quả" : "Chưa có yêu cầu nào", hasSearch
+            ? "Thử một tên hoặc địa chỉ email khác nhé."
+            : "Khi có yêu cầu mới, thông tin sẽ xuất hiện ở đây.");
+          document.querySelector("#list-count").textContent = hasSearch ? "Không có kết quả phù hợp." : "Chưa có dữ liệu.";
+          return;
+        }
+        renderTable(response.data);
+      } catch (error) {
+        if (requestNumber !== listRequestNumber) return;
+        updateSummary([]);
+        document.querySelector("#list-count").textContent = "Danh sách chưa tải được.";
+        showState("error", "Tải danh sách chưa thành công", error.message, "Thử lại", loadRequests);
+      }
+    }
+
+    function fieldMarkup(id, label, value, options) {
+      const config = options || {};
+      const field = makeElement("div", `field${config.full ? " full" : ""}`);
+      const labelElement = makeElement("label", "", label);
+      labelElement.htmlFor = id;
+      let input;
+      if (config.select) {
+        input = document.createElement("select");
+        config.select.forEach(option => {
+          const element = document.createElement("option");
+          element.value = option.value;
+          element.textContent = option.label;
+          input.append(element);
+        });
+      } else if (config.textarea) {
+        input = document.createElement("textarea");
+      } else {
+        input = document.createElement("input");
+        input.type = config.type || "text";
+      }
+      input.id = id;
+      input.name = id;
+      input.required = Boolean(config.required);
+      input.value = value || "";
+      if (config.disabled) input.disabled = true;
+      field.append(labelElement, input);
+      if (config.hint) field.append(makeElement("span", "field-hint", config.hint));
+      return field;
+    }
+
+    function setDialog(title, description, content) {
+      document.querySelector("#dialog-title").textContent = title;
+      document.querySelector("#dialog-description").textContent = description;
+      dialogContent.replaceChildren(content);
+      requestDialog.showModal();
+    }
+
+    function makeForm(record) {
+      const form = document.createElement("form");
+      const grid = makeElement("div", "form-grid");
+      grid.append(
+        fieldMarkup("ten", "Họ và tên", record ? record.ten : "", { required: true }),
+        fieldMarkup("email", "Email", record ? record.email : "", { required: true, type: "email" }),
+        fieldMarkup("nhu_cau", "Nhu cầu tư vấn", record ? record.nhu_cau : "", { required: true, textarea: true, full: true }),
+        fieldMarkup("trang_thai", "Trạng thái", record ? record.trang_thai : "moi", {
+          full: true,
+          select: [
+            { value: "moi", label: "Mới" },
+            { value: "dang_tu_van", label: "Đang tư vấn" },
+            { value: "hoan_tat", label: "Hoàn tất" }
+          ]
+        })
+      );
+      const actions = makeElement("div", "dialog-actions");
+      const cancel = makeElement("button", "button secondary", "Hủy");
+      cancel.type = "button";
+      cancel.addEventListener("click", () => requestDialog.close());
+      const submit = makeElement("button", "button", record ? "Lưu thay đổi" : "Tạo yêu cầu");
+      submit.type = "submit";
+      actions.append(cancel, submit);
+      form.append(grid, actions);
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        submit.disabled = true;
+        submit.textContent = "Đang lưu…";
+        const formData = new FormData(form);
+        const payload = {
+          ten: formData.get("ten"),
+          email: formData.get("email"),
+          nhu_cau: formData.get("nhu_cau"),
+          trang_thai: formData.get("trang_thai")
+        };
+        try {
+          const response = record
+            ? await MockAPI.patch(record.id, payload)
+            : await MockAPI.create(payload);
+          const expectedStatus = record ? 200 : 201;
+          if (response.status !== expectedStatus) throw new Error(response.data.message || "Không thể lưu yêu cầu.");
+          requestDialog.close();
+          showToast(record ? "Đã cập nhật yêu cầu." : "Đã tạo yêu cầu mới.");
+          await loadRequests();
+        } catch (error) {
+          showToast(error.message, true);
+          submit.disabled = false;
+          submit.textContent = record ? "Lưu thay đổi" : "Tạo yêu cầu";
+        }
+      });
+      return form;
+    }
+
+    function openCreate() {
+      setDialog("Tạo yêu cầu mới", "Điền thông tin để thêm yêu cầu tư vấn mới.", makeForm(null));
+    }
+
+    async function openDetail(id) {
+      showToast("Đang tải chi tiết…");
+      try {
+        const response = await MockAPI.get(id);
+        if (response.status !== 200) throw new Error(response.data.message);
+        const record = response.data;
+        const grid = makeElement("div", "form-grid");
+        grid.append(
+          fieldMarkup("detail-ten", "Họ và tên", record.ten, { disabled: true }),
+          fieldMarkup("detail-email", "Email", record.email, { disabled: true }),
+          fieldMarkup("detail-nhu_cau", "Nhu cầu tư vấn", record.nhu_cau, { disabled: true, textarea: true, full: true }),
+          fieldMarkup("detail-trang_thai", "Trạng thái", record.trang_thai, {
+            disabled: true,
+            full: true,
+            select: Object.keys(statusLabels).map(value => ({ value, label: statusLabels[value] }))
+          }),
+          fieldMarkup("detail-date", "Ngày tạo", formatDate(record.tao_luc), { disabled: true, full: true })
+        );
+        const actions = makeElement("div", "dialog-actions");
+        const close = makeElement("button", "button secondary", "Đóng");
+        close.type = "button";
+        close.addEventListener("click", () => requestDialog.close());
+        const edit = makeElement("button", "button", "Sửa yêu cầu");
+        edit.type = "button";
+        edit.addEventListener("click", () => openEdit(record.id));
+        actions.append(close, edit);
+        grid.append(actions);
+        setDialog("Chi tiết yêu cầu", `Mã yêu cầu #${record.id}`, grid);
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    async function openEdit(id) {
+      try {
+        const response = await MockAPI.get(id);
+        if (response.status !== 200) throw new Error(response.data.message);
+        setDialog("Cập nhật yêu cầu", "Thay đổi nội dung hoặc trạng thái tư vấn.", makeForm(response.data));
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    async function deleteRequest(record) {
+      if (!window.confirm(`Bạn có chắc muốn xóa yêu cầu của ${record.ten}? Thao tác này không thể hoàn tác.`)) return;
+      try {
+        const response = await MockAPI.remove(record.id);
+        if (response.status !== 200) throw new Error(response.data.message);
+        showToast("Đã xóa yêu cầu.");
+        await loadRequests();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    document.querySelector("#create-button").addEventListener("click", openCreate);
+    document.querySelector("#close-dialog").addEventListener("click", () => requestDialog.close());
+    requestDialog.addEventListener("click", event => {
+      if (event.target === requestDialog) requestDialog.close();
+    });
+    searchInput.addEventListener("input", () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(loadRequests, 250);
+    });
+    document.querySelector("#network-error-toggle").addEventListener("change", event => {
+      MockAPI.setNetworkError(event.target.checked);
+      showToast(event.target.checked ? "Đã bật mô phỏng lỗi mạng." : "Đã tắt mô phỏng lỗi mạng.");
+      loadRequests();
+    });
+    document.querySelector("#reset-button").addEventListener("click", async () => {
+      if (!window.confirm("Đặt lại danh sách về 5 yêu cầu mẫu? Các thay đổi hiện tại sẽ mất.")) return;
+      try {
+        const response = await MockAPI.reset();
+        if (response.status !== 200) throw new Error("Không thể đặt lại dữ liệu mẫu.");
+        searchInput.value = "";
+        showToast("Đã khôi phục 5 yêu cầu mẫu.");
+        await loadRequests();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    });
+
+    loadRequests();
+  </script>
+</body>
+</html>
